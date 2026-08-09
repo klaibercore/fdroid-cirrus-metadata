@@ -1,0 +1,62 @@
+Categories:
+  - Internet
+  - Development
+License: Apache-2.0
+AuthorName: Kevin Paul Klaiber
+WebSite: https://github.com/klaibercore/cirrus
+SourceCode: https://github.com/klaibercore/cirrus
+IssueTracker: https://github.com/klaibercore/cirrus/issues
+Changelog: https://github.com/klaibercore/cirrus/blob/HEAD/CHANGELOG.md
+
+AutoName: Cirrus
+Summary: Ollama chat client with capability-aware model picking and GitHub tools
+
+Description: |-
+    An Android client for Ollama, for developers who want their local models to actually
+    do things.
+
+    Point it at Ollama on your own machine, or at Ollama's hosted API. Responses stream
+    token by token, and stopping a generation cancels the HTTP call so the server stops
+    generating too.
+
+    Features:
+
+    * Capability-aware model picker. Cirrus asks the server's /api/show endpoint what each
+      model can actually do — vision, reasoning, tools, context length — rather than
+      guessing from the model's name. Filter the list by capability.
+    * Reasoning traces. Models that think stream that thinking into a collapsible section,
+      with an effort control.
+    * Tool calling, in bounded multi-round loops. Web search, page fetch, and a GitHub
+      integration that can read code in public and private repositories, search, browse
+      trees, and read issues and pull request diffs.
+    * Opening issues, commenting, posting reviews and committing files are possible too,
+      but sit behind a separate switch that is off by default. With it off, those tools are
+      not offered to the model at all.
+    * Markdown rendering built to survive streaming, with syntax highlighting.
+    * Voice dictation, preferring Android's on-device recogniser so audio need not leave
+      the phone.
+    * Full sampling control — temperature, top-p, top-k, min-p, penalties, seed, context
+      size, stop sequences, JSON schema output — each one explained in place.
+    * Conversations can be forked from any message, edited and resent, or exported.
+
+    Privacy: Cirrus talks only to the Ollama host you configure and, if you enable the
+    GitHub tools, to api.github.com. Your API key and GitHub token are stored encrypted
+    with a key generated in and never released from the Android Keystore. Conversations
+    live in an app-private database and are never uploaded. There is no analytics SDK, no
+    crash reporter and no telemetry of any kind.
+
+RepoType: git
+Repo: https://github.com/klaibercore/cirrus
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 1
+    commit: v1.0.0
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.0
+CurrentVersionCode: 1
