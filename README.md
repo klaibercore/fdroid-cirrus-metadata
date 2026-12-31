@@ -1,68 +1,83 @@
-# F-Droid metadata for Cirrus
+# Cirrus for F-Droid
 
-Staging area for the [F-Droid](https://f-droid.org) build recipe for
-**[klaibercore/cirrus](https://github.com/klaibercore/cirrus)** — an Android Ollama client.
+[Cirrus](https://github.com/klaibercore/cirrus) connects to AI models on your server or a
+hosted endpoint. The Android app keeps conversations and a shared project folder on the
+device. A local web server can preview a snapshot of a site you choose.
 
-The app itself lives in that repository. This one holds only
-[`metadata/dev.klaiber.cirrus.yml`](metadata/dev.klaiber.cirrus.yml), kept here so the recipe can
-be reviewed and iterated on before it is proposed upstream.
+This repository contains the [build recipe](metadata/dev.klaiber.cirrus.yml) for the standard
+Android app. It is ready for review here. F-Droid inclusion is a separate submission and
+review process. For current downloads use [GitHub Releases](https://github.com/klaibercore/cirrus/releases/latest).
 
-## Where this actually has to go
+| Field | Value |
+|---|---|
+| Package | `dev.klaiber.cirrus` |
+| Source release | [2.5.1](https://github.com/klaibercore/cirrus/tree/v2.5.1), version code 24 |
+| Minimum Android version | Android 10 (API 29) |
+| Build | JDK 17, Android SDK 37, Android Gradle Plugin 9.3.1, Gradle 9.7.0 |
+| Licence | [Apache 2.0](https://github.com/klaibercore/cirrus/blob/v2.5.1/LICENSE) |
 
-F-Droid does not read third-party metadata repositories. Inclusion means opening a merge request
-against **[gitlab.com/fdroid/fdroiddata](https://gitlab.com/fdroid/fdroiddata)** that adds this
-file at the same path. This repository is a working copy, not a submission.
+## Listing and privacy
 
-```bash
-git clone https://gitlab.com/fdroid/fdroiddata.git
-cp metadata/dev.klaiber.cirrus.yml fdroiddata/metadata/
-cd fdroiddata
-# Validate before proposing it — this is what CI runs.
-fdroid lint dev.klaiber.cirrus
-fdroid readmeta
-git checkout -b add-dev.klaiber.cirrus
-git commit -am "New app: Cirrus"
+The app repository carries the [English](https://github.com/klaibercore/cirrus/tree/v2.5.1/fastlane/metadata/android/en-US)
+and [German](https://github.com/klaibercore/cirrus/tree/v2.5.1/fastlane/metadata/android/de-DE)
+listings. Each has a title, short and full descriptions, and versioned release notes.
+The [artwork](https://github.com/klaibercore/cirrus/tree/v2.5.1/fastlane/metadata/android/en-US/images)
+includes a 512 × 512 icon, a 1024 × 500 feature graphic and eight screenshots from the
+Android 15 emulator. The interface and screenshots are in English. The examples use
+fictional project data.
+
+The recipe declares `NonFreeNet` because setup offers proprietary services such as
+Ollama Cloud. Cirrus also works with a self-hosted Ollama server over HTTPS. The selected
+service receives the message, relevant history, attachments and tool results. Focus
+turns off tools, skills and memory recall for a chat. It still sends the conversation to
+that service. See the [security notes](https://github.com/klaibercore/cirrus/blob/v2.5.1/SECURITY.md)
+for credentials, optional integrations and file access.
+
+## Check the recipe
+
+With Python 3.12 and `fdroidserver` 2.4.6 in the same environment, point the
+[listing check](check_listing.py) at a local Cirrus checkout that has the release tag.
+
+```sh
+python3 check_listing.py ../cirrus
 ```
 
-Then open the merge request. The
-[Inclusion Policy](https://f-droid.org/docs/Inclusion_Policy/) and
-[Build Metadata Reference](https://f-droid.org/docs/Build_Metadata_Reference/) are the documents
-that decide whether it is accepted.
+The check compares the recipe's source pin with the stable tag. It imports the tagged
+Fastlane files in a temporary directory, verifies both languages and release notes,
+then checks the icon, feature graphic and order of all eight phone screenshots.
+It works offline and leaves both checkouts unchanged.
 
-## Prerequisites, and what is not met yet
+## Test an unsigned build
 
-| | Status |
-|---|---|
-| Apache-2.0, `LICENSE` present in the repo | ✅ |
-| No proprietary dependencies (no Play Services, no Firebase) | ✅ |
-| Builds from source with the upstream Gradle build | ✅ |
-| No analytics, crash reporter or telemetry | ✅ |
-| **A `v1.0.0` tag to build from** | ❌ not yet pushed |
+Use a working [fdroiddata](https://gitlab.com/fdroid/fdroiddata) checkout configured for
+local builds with [fdroidserver](https://f-droid.org/docs/Installing_the_Server_and_Repo_Tools/).
+The checkout supplies the official categories and anti-feature definitions. From this
+directory, with the two repositories next to one another, run the following commands.
 
-`Builds[0].commit` names the tag `v1.0.0`. **That tag does not exist yet**, so the recipe cannot
-be submitted as it stands — `fdroid build` would fail to resolve it. Cut the release first (see
-[docs/RELEASING.md](https://github.com/klaibercore/cirrus/blob/HEAD/docs/RELEASING.md)), then
-submit.
+```sh
+id=dev.klaiber.cirrus
+cp "metadata/$id.yml" ../fdroiddata/metadata/
+cd ../fdroiddata
+fdroid lint -W error "$id"
+fdroid rewritemeta --list "$id"
+fdroid readmeta
+fdroid scanner -e "$id:24"
+fdroid build --test "$id:24"
+fdroid scanner -e "tmp/${id}_24.apk"
+```
 
-Naming the tag rather than a SHA is deliberate: it is what `UpdateCheckMode: Tags` and
-`AutoUpdateMode: Version` expect, so later releases are picked up without editing this file. A
-reviewer may still ask for the SHA pinned; both are accepted.
+The recipe builds the app from a pinned Git commit with Gradle. A local test build uses
+no upstream signing keys. To verify the source pin, run `git rev-parse 'v2.5.1^{commit}'`
+in an up-to-date Cirrus checkout and compare the result with `Builds[0].commit`. Run
+`python3 scripts/check_metadata.py` in that checkout to validate listing lengths,
+image dimensions and the version code.
 
-## Known review risks
+Only stable tags matching `vX.Y.Z` are eligible for updates. When preparing a new
+version, check the package and version against the APK manifest and update the version
+code, source pin, listing notes and build checks together.
 
-Worth anticipating rather than discovering in the merge request:
+[Inclusion policy](https://f-droid.org/docs/Inclusion_Policy/) ·
+[Build metadata reference](https://f-droid.org/docs/Build_Metadata_Reference/) ·
+[Upstream screenshots](https://github.com/klaibercore/cirrus/blob/v2.5.1/docs/screenshots/README.md)
 
-- **`compileSdk` 37, AGP 9.3.1, Gradle 9.7.** F-Droid's buildserver has to have all three. If it
-  does not yet, the recipe will need to wait or pin lower — this is the most likely reason for a
-  delay, and nothing about the app itself can fix it.
-- **`AntiFeatures`.** None are declared. Cirrus runs entirely against a self-hosted Ollama
-  instance, so it does not require a non-free network service; the GitHub integration and the
-  hosted Ollama API are both optional and off until configured. A reviewer may still argue for
-  `NonFreeNet`. The counter-argument is that the app is fully functional without ever touching a
-  non-free service.
-- **`RECORD_AUDIO`.** Used for dictation, via Android's on-device recogniser. No audio is
-  uploaded by the app.
-
-## Licence
-
-The metadata here is offered under Apache-2.0, matching the app.
+The metadata in this repository is offered under Apache 2.0.
